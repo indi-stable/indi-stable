@@ -87,7 +87,7 @@
 %global __requires_exclude      ^libindi.*\\.so.*$
 
 Name:           indi-stable-core
-Version:        2.2.6
+Version:        2.2.6.1
 Release:        1%{?dist}
 Summary:        INDI core library and server (stable upstream release, private prefix)
 
@@ -481,6 +481,9 @@ fi
 %{indi_libdir}/pkgconfig/
 
 %changelog
+* Thu Dec 10 2026 Will Snyder <william@williamlsnyder.org> - 2.2.6.1-1
+- New upstream release v2.2.6.1, built and gated by core-release.yml.
+
 * Wed Dec 02 2026 Will Snyder <william@williamlsnyder.org> - 2.2.6-1
 - New upstream release v2.2.6, built and gated by core-release.yml.
 
