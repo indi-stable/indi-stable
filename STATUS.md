@@ -193,8 +193,6 @@ apart on the same night.
 | `fedoraastro` | `~/mock-result-libs-225` | **v2.2.5** `-libs`, 18 RPMs |
 | `ubuntuastro` | `~/build/*_2.2.6-1~ubuntu26.04_*.deb` | **v2.2.6**, the build-list verification build: `-libs` 18, `-drivers` 30. Staged in `~/build/v226-stage/{core,libs,drivers}` (hard links; core v2.2.6.1 from the release in `~/build/v226/core`). Source trees `~/build/v226-{libs,drivers}`, bumped scratch clone `~/build/repo-v226`, logs in `~/build/v226` |
 | `fedoraastro` | `~/v226/mock-result-{libs,drivers}` | **v2.2.6** `-libs` 18 and `-drivers` 30 RPMs, staged without debuginfo in `~/v226/stage/{libs,drivers}`. Core v2.2.6.1 RPMs from the release in `~/v226/core-rpms`, bumped scratch clone `~/v226/repo-v226` (its specs were copied from `ubuntuastro`'s clone, because this box has no `dch`), logs in `~/v226` |
-| `ubuntuastro` | `~/build/v2261-pub`, `~/build/v2261-rpm` | the PUBLISHED v2.2.6.1 `ubuntu26.04` debs and `fc44` RPMs, downloaded for the comparison above. Disposable |
-| `fedoraastro` | `~/v2261-pub` | the published v2.2.6.1 `fc44` RPMs, copied from `ubuntuastro`. `gh release download` stalled on this box, 2026-12-12. Disposable |
 | `fedoraastro` | `~/mock-result-drivers-225` | **v2.2.5** `-drivers`, 30 RPMs. Staged without debuginfo in `~/v225-stage/{libs,drivers}`; core 2.2.5 RPMs from the gated release in `~/core-rpms-2.2.5`, bumped scratch clone in `~/repo-v225` |
 
 **Disk cleanup, 2026-09-09.** `ubuntuastro` reached 99% full (643 MB free)
