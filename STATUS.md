@@ -18,34 +18,28 @@ Two rules keep it living rather than growing:
 - **State:** `indi-stable-3rdparty release` has failed daily since
   2026-12-02, in `check`, at the option guard. Upstream v2.2.6 (tagged
   2026-12-01) adds `WITH_TYR` (default On) and `WITH_WEATHER_MQTT` (On when
-  libmosquitto is found); nothing has been ruled on, nothing built. 3rdparty
+  libmosquitto is found); nothing has been ruled on, and CI has built nothing. 3rdparty
   sits at v2.2.5 while core is at v2.2.6.1.
 - **Decision (2026-12-12):** rather than deny the two by hand, invert the
   scope to a build list so new upstream drivers are off by default and the
   guard reports them as a GitHub issue instead of failing. Design in
   `DESIGN.md`, "Upstream build-system facts".
-- **Committed on `development`, NOT yet built for real:** the build list in
-  the spec and the Debian `rules` (with the post-configure cache assertion),
-  the guard rewritten to report, and `3rdparty-release` filing the report as
-  an issue. Exercised only on the laptop: both configure paths with real
-  `cmake` against v2.2.6's `option()` lines, and the guard against v2.2.5 and
-  v2.2.6. Never run: a real build of either packaging under the new scope,
-  and `gh issue create` / `issues: write` in CI.
+- **On `development`, hand-built and smoke-tested on both boxes
+  (2026-12-12, at v2.2.6 against core v2.2.6.1):** the build list in the
+  spec and the Debian `rules` (with the post-configure cache assertion), the
+  guard rewritten to report, and `3rdparty-release` filing the report as an
+  issue. The build also needed one packaging fix: upstream v2.2.6 gave
+  `atik-efw` a udev rule. Never run: `gh issue create` / `issues: write` in
+  CI.
+- **CI will keep failing until `main` carries both.** The build list alone
+  is not enough: without the udev fix every `build-drivers-*` job stops at
+  "expected exactly 4 udev rules, found 5".
 - **Next:**
-  1. Build v2.2.6 `-libs` then `-drivers` on **`fedoraastro`** and
-     **`ubuntuastro`** (Ubuntu 26.04). Both VMs hold the v2.2.5 hand build to
-     compare against (machine table below). Build against core **v2.2.6.1**,
-     the core release CI resolves from `versions.json`. Its `fc44` and
-     `ubuntu26.04` packages are assets of GitHub Release
-     `indi-stable-core-v2.2.6.1`. Run the smoke tests. Read the `driver scope:`
-     line in each `-drivers` build log (expect `40 ON of 77`). Compare the
-     installed driver binaries and package list with v2.2.5's: they should be
-     identical.
-  2. Will merges to `main`. The next scheduled run should build v2.2.6 on all
+  1. Will merges to `main`. The next scheduled run should build v2.2.6 on all
      four platforms and open the review issue. Confirm the issue appears and
      that the issue step did not fail (it is `continue-on-error`, so a
      failure there leaves the run green).
-  3. Rule on Tyr and Weather MQTT from that issue, then `--regenerate`.
+  2. Rule on Tyr and Weather MQTT from that issue, then `--regenerate`.
 
 Two standing notes that are not work items:
 
@@ -182,13 +176,16 @@ apart on the same night.
   `dnf autoremove` is NOT the way to close the gap — it offers to remove 11
   packages dated April and August, all of them baseline packages merely
   orphaned by the churn.
-- **`ubuntuastro`: 1841 packages as of 2026-10-07**, measured as a name list
-  at the start of that session and restored to it exactly at the end (`comm`
-  on the two sorted name lists, empty both ways). It drifted there from the
-  1839 this file used to say, which had itself drifted from 1832; both moves
-  were `unattended-upgrades` on a live desktop, not leftover work, and both
-  were established by diffing package *names*. It will drift again — diff
-  names, never counts (#6).
+- **`ubuntuastro`: 1851 packages as of 2026-12-12**, name list
+  `~/ubuntuastro-baseline-2026-12-12.txt`, taken at the start of that
+  session and restored to exactly at the end (`comm` under `LC_ALL=C`,
+  empty both ways). It drifted there from 1841, as it had from 1839 and
+  1832 before, through `unattended-upgrades` on a live desktop. It will
+  drift again, so diff names, never counts (#6). The distro INDI on it is
+  a mixed set: `libindi1`/`indi-bin` 2.2.4, `libindi-data` 2.2.6.
+- **`fedoraastro`: 2178 packages as of 2026-12-12**, name list
+  `~/fedoraastro-baseline-2026-12-12.txt`, restored to exactly. Distro
+  `libindi` is now 2.2.5. gcc is still absent.
 - **`-drivers` needs `libftdi1-dev`, and `ubuntuastro`'s baseline does not
   carry it.** `dpkg-checkbuilddeps` is the only thing that says so; it is the
   one Build-Depends the box was missing on 2026-10-07. Install it before a
@@ -209,8 +206,10 @@ apart on the same night.
 | `ubuntuastro` | `~/build/*_2.2.4.1-1_*.deb` | `-libs` and `-drivers` at `-1`; the `-drivers` set is the current **30-package** build |
 | `ubuntuastro` | `~/build/slice7-stage/` | the runtime-only 41-deb set the slice-7 smoke test ran against, one version of each |
 | `ubuntuastro` | `~/build/*_2.2.4.1-2_*.deb` | both at `-2`: `-libs` 18, `-drivers` **30**, the latter rebuilt at full scope 2026-09-09 (it held 10 from the eqmod slice). All 30 share one mtime, so there is no stale mix |
-| `ubuntuastro` | `~/build/*_2.2.5-1~ubuntu26.04_*.deb` | **v2.2.5**, the WITH_SCOPELINK verification build: `-libs` 18, `-drivers` 30. Staged by class in `~/build/v225-stage/{core,libs,drivers}` for the smoke test; source trees `~/build/v225-{libs,drivers}` and the bumped scratch clone `~/build/repo-v225` |
+| `ubuntuastro` | `~/build/*_2.2.5-1~ubuntu26.04_*.deb` | **v2.2.5**, the WITH_SCOPELINK verification build: `-libs` 18, `-drivers` 30. Staged by class in `~/build/v225-stage/{core,libs,drivers}` for the smoke test; bumped scratch clone `~/build/repo-v225`. Its source trees were deleted 2026-12-12 and regenerate from `~/build/indi-3rdparty-v2.2.5.tar.gz` |
 | `fedoraastro` | `~/mock-result-libs-225` | **v2.2.5** `-libs`, 18 RPMs |
+| `ubuntuastro` | `~/build/*_2.2.6-1~ubuntu26.04_*.deb` | **v2.2.6**, the build-list verification build: `-libs` 18, `-drivers` 30. Staged in `~/build/v226-stage/{core,libs,drivers}` (hard links; core v2.2.6.1 from the release in `~/build/v226/core`). Source trees `~/build/v226-{libs,drivers}`, bumped scratch clone `~/build/repo-v226`, logs in `~/build/v226` |
+| `fedoraastro` | `~/v226/mock-result-{libs,drivers}` | **v2.2.6** `-libs` 18 and `-drivers` 30 RPMs, staged without debuginfo in `~/v226/stage/{libs,drivers}`. Core v2.2.6.1 RPMs from the release in `~/v226/core-rpms`, bumped scratch clone `~/v226/repo-v226` (its specs were copied from `ubuntuastro`'s clone, because this box has no `dch`), logs in `~/v226` |
 | `fedoraastro` | `~/mock-result-drivers-225` | **v2.2.5** `-drivers`, 30 RPMs. Staged without debuginfo in `~/v225-stage/{libs,drivers}`; core 2.2.5 RPMs from the gated release in `~/core-rpms-2.2.5`, bumped scratch clone in `~/repo-v225` |
 
 **Disk cleanup, 2026-09-09.** `ubuntuastro` reached 99% full (643 MB free)
@@ -220,12 +219,11 @@ six superseded smoke-test staging directories and, on `fedoraastro`, the
 six superseded `mock-result-drivers-slice*` sets. `ubuntuastro` went to 71%
 used, `fedoraastro` to 59%.
 
-**Disk at the 2026-10-07 handoff: `ubuntuastro` 82% used, 6.8 GB free;
-`fedoraastro` 67% used, 11 GB free.** The v2.2.5 verification added 3.7 GB of
-unpacked source to `ubuntuastro` (`~/build/v225-libs` and `~/build/v225-drivers`) and
-the 316 MB tarball. Both trees regenerate in one `tar xf` from
-`~/build/indi-3rdparty-v2.2.5.tar.gz`, so they are the first thing to delete
-when the next build needs room.
+**Disk at the 2026-12-12 handoff: `ubuntuastro` 86% used, 5.5 GB free;
+`fedoraastro` 73% used, 8.2 GB free.** The v2.2.5 trees were deleted to make
+room for v2.2.6's, `~/build/v226-libs` and `~/build/v226-drivers`. Those
+regenerate in one `tar xf` from `~/build/indi-3rdparty-v2.2.6.tar.gz`, so
+they are the first thing to delete when the next build needs room.
 
 **None of that was an artifact.** `dpkg-buildpackage` writes the `.deb`s to
 the *parent* of the build tree, so they were always in `~/build` itself, and
