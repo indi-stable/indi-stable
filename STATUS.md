@@ -13,12 +13,26 @@ Two rules keep it living rather than growing:
 
 ---
 
-## In progress — nothing
+## In progress — 3rdparty drivers scope: deny-list to build list
 
-The v2.2.5 outage is closed and its guard is exercised. What remains open
-lives in the per-component sections below: "3rdparty — remaining", "Fedora —
-remaining", "Debian / Ubuntu — remaining" and "Undecided". Nothing is
-mid-flight.
+- **State:** `indi-stable-3rdparty release` has failed daily since
+  2026-12-02, in `check`, at the option guard. Upstream v2.2.6 (tagged
+  2026-12-01) adds `WITH_TYR` (default On) and `WITH_WEATHER_MQTT` (On when
+  libmosquitto is found); nothing has been ruled on, nothing built. 3rdparty
+  sits at v2.2.5 while core is at v2.2.6.1.
+- **Decision (2026-12-12):** rather than deny the two by hand, invert the
+  scope to a build list so new upstream drivers are off by default and the
+  guard reports them as a GitHub issue instead of failing. Design in
+  `DESIGN.md`, "Upstream build-system facts".
+- **Steps:** (1) build list in the spec and the Debian `rules`, with the
+  post-configure cache assertion; (2) guard rewritten to report, failing only
+  on list disagreement, a withdrawn listed option, or the name-`grep`
+  disagreeing with its parser, with controls for each; (3) `3rdparty-release`
+  opens or updates an issue from the report; (4) build v2.2.6 `-libs` and
+  `-drivers` by hand on `fedoraastro` and a Debian box from the control VM,
+  run the smoke tests, and diff the binary set against v2.2.5's — it should
+  be identical; (5) Will merges to `main`; (6) rule on Tyr and Weather MQTT
+  from the issue, then `--regenerate`.
 
 Two standing notes that are not work items:
 

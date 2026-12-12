@@ -1941,24 +1941,58 @@ packaging without knowing them reintroduces a bug that was already fixed.
   would switch the whole check off and lose `0x0004` (insecure *relative*
   RPATH) and `0x0020` (`..` traversal) — both of which would be real bugs worth
   failing on.
-- **`indi-3rdparty`'s driver scope is expressed as a DENY-list, and upstream
-  moves it.** Both packagings configure by passing `-DWITH_<X>=OFF` for
-  everything out of scope and letting the rest build, because most of
-  upstream's top-level options default to On. The consequence is structural: a
-  driver upstream adds with a default of On is in our scope the day it lands,
-  with no edit and no decision. `WITH_SCOPELINK` in v2.2.5 was exactly that,
-  and the only thing that caught it was `indi-scopelink` happening to ship a
-  udev rule, which tripped the exact-count assertion in `%install` and
-  `override_dh_auto_install` alike — luck, not design, and only four build
-  jobs deep. `scripts/check-upstream-options.sh` is the deliberate form, run
-  in `3rdparty-release.yml`'s `check` job before anything builds; its own
-  header carries the mechanics and the two parsing traps that make a naive
-  grep wrong here. Two further categories it exists to see, neither visible
-  from the deny-list alone: an option whose default **flips** from Off to On
-  (nothing names it, because it was previously off for free), and one whose
-  default is **conditional on a build-host dependency** (`WITH_WEBCAM` on
-  FFmpeg, `WITH_NUT` on NUTClient — declared twice in mutually exclusive
-  branches, so whether it is packaged would otherwise vary by builder).
+- **`indi-3rdparty`'s driver scope is a BUILD LIST: every upstream `WITH_*`
+  option not on it is passed `OFF`.** Most of upstream's top-level options
+  default to On, so the scope was first written as a deny-list of
+  `-DWITH_<X>=OFF` entries with everything else left to build. That made scope
+  growth structural: a driver upstream adds default-On is in our scope the day
+  it lands. `WITH_SCOPELINK` (v2.2.5) shipped that way until a udev-rule count
+  happened to catch it, and `WITH_TYR` / `WITH_WEATHER_MQTT` (v2.2.6) were
+  caught by `scripts/check-upstream-options.sh`, which had to *fail the
+  release* to do it — the only safe response while the build would otherwise
+  package them. Decided 2026-12-12 to invert it instead, so a new driver is
+  **off until someone adds it**, and the guard can report rather than block:
+  - Both packagings name the drivers they build (`DRIVERS_ON`), read every
+    option name out of upstream's top-level `CMakeLists.txt` at configure
+    time, and pass `-D<X>:BOOL=ON` for listed names and `-D<X>:BOOL=OFF` for
+    everything else. Upstream's *defaults* stop mattering to scope, which
+    retires two hazards the deny-list needed the guard to see: a default that
+    **flips** Off to On, and one **conditional on a build-host dependency**
+    (`WITH_WEBCAM` on FFmpeg, `WITH_NUT` on NUTClient, `WITH_WEATHER_MQTT` on
+    libmosquitto — declared in mutually exclusive branches, so it could be
+    packaged on one builder and not another).
+  - The build reads only option *names*, with a single-line `grep`. The
+    parsing trap in the guard's header (a `)` inside a description) is about
+    reading *defaults*, which the build no longer needs. The `grep` would miss
+    an `option(` split across lines, so the guard checks it against its full
+    parser on every new tag and **fails** if they disagree — that is the build
+    mechanism breaking, not a scope question. Identical on v2.2.5 (75 names)
+    and v2.2.6 (77), measured 2026-12-12.
+  - After configure, both packagings assert every name's value in
+    `CMakeCache.txt` — CMake records `-D<X>:BOOL=…` as given, even for an
+    option declared only in a branch that never runs (tested) — so a flag that
+    never reached CMake fails the build instead of leaving a default in charge.
+  - A listed option upstream withdraws fails both the build (it is no longer
+    in the name list) and the guard. A listed option needing a dependency the
+    builder lacks fails configure loudly, which is correct: it is ours.
+  - **What the guard now reports instead of failing:** an option new since the
+    last reviewed surface (`core/3rdparty-upstream-options.txt`), one gone, or
+    one whose default changed. CI turns a non-empty report into a GitHub issue
+    per upstream tag, updated rather than duplicated on later runs. Reviewing
+    means either adding the driver (list entry *and* its package in `%files`
+    and `debian/`, verified on both distros like any other slice) or declining
+    it, then `--regenerate` to mark the surface reviewed.
+  - **What still fails:** the two packagings' lists disagreeing, a listed
+    option upstream no longer declares, and the name-`grep` disagreeing with
+    the parser. Each means the build cannot be trusted to build what it says.
+
+  Behaviour-neutral by construction for v2.2.5: the 40 names now listed are
+  exactly the v2.2.5 options that defaulted On and were not denied, and every
+  other option was already Off — by our entry, by upstream default, or
+  (`WITH_WEBCAM`, `WITH_NUT`) by our pin. The reasons individual drivers are
+  *not* on the list (QSI's licence and its `libqsi` fallback, `dsi` and
+  `rolloffino` licences, the deferred non-blob drivers) stay in the spec's
+  `%build` comment next to the list.
 
 ## Build-logic portability (the COPR/OBS dependency question)
 
