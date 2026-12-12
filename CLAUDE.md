@@ -11,7 +11,32 @@ project's release gate. Do not couple them.
 
 ## Before doing anything
 
-**Read `STATUS.md` first, every session.** It is the only file that says what is
+**First, check which machine this session is on.** Builds, installs and smoke
+tests run from the **control VM**, which can SSH to the project VMs
+(`fedoraastro`, `debian12astro`, `ubuntuastro`, ...). Will's laptop hosts
+those VMs under libvirt but cannot reach them: no name resolution, no SSH
+config. Sessions have started on the laptop by mistake more than once
+(2026-10-07, 2026-12-12). Run this, read-only:
+
+```bash
+getent hosts fedoraastro >/dev/null \
+  || grep -qiE '^[[:space:]]*Host[[:space:]].*\bfedoraastro\b' ~/.ssh/config 2>/dev/null \
+  && echo "control VM: the project VMs are reachable by name" \
+  || echo "NOT the control VM: fedoraastro does not resolve here"
+```
+
+If it says **NOT the control VM**, tell Will at once, before anything else,
+that he is on the laptop and should switch to the control VM. Then do
+nothing further unless he says to carry on here. Doc, script and packaging
+edits can be done on the laptop, and commits pushed from it, but no build or
+verification step can. Do not try to set up SSH from the laptop.
+
+This checks that `fedoraastro` resolves, not that it is up. On the control VM
+with the VMs powered off it still passes, and the first SSH will fail
+instead. If it ever says "NOT the control VM" on the control VM itself, the
+check is wrong: fix it here, don't work around it.
+
+**Then read `STATUS.md`, every session.** It is the only file that says what is
 left to do. Everything else is stable reference.
 
 | Question | File |
