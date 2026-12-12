@@ -12,8 +12,9 @@ project's release gate. Do not couple them.
 ## Before doing anything
 
 **First, check which machine this session is on.** Builds, installs and smoke
-tests run from the **control VM**, which can SSH to the project VMs
-(`fedoraastro`, `debian12astro`, `ubuntuastro`, ...). Will's laptop hosts
+tests run from the **control VM**, which is **`ubuntuastro`** (Ubuntu 26.04).
+It is also a project VM: the Ubuntu 26.04 builds run on it locally, under
+`~/build`, and it reaches the others (`fedoraastro`, ...) over SSH. Will's laptop hosts
 those VMs under libvirt but cannot reach them: no name resolution, no SSH
 config. Sessions have started on the laptop by mistake more than once
 (2026-10-07, 2026-12-12). Run this, read-only:
