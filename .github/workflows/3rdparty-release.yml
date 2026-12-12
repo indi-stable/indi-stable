@@ -56,6 +56,8 @@ on:
 permissions:
   contents: write
   pull-requests: write
+  # check opens or updates an issue when upstream's option surface needs review.
+  issues: write
 
 env:
   DEBFULLNAME: Will Snyder
@@ -104,20 +106,53 @@ jobs:
             echo "release=1" >> "$GITHUB_OUTPUT"
             echo "poll: '${{ steps.check.outputs.new_tag }}' release 1"
           fi
-      # The drivers scope is a DENY-list, so an option upstream adds with a
-      # default of On is packaged with no decision from us. WITH_SCOPELINK was
-      # exactly that in v2.2.5, and it was caught only because indi-scopelink
-      # happens to ship a udev rule that tripped %install's exact rule count --
-      # four build jobs deep, and by luck rather than design. This asks the
-      # question deliberately, here, before anything builds: a surface change
-      # fails the job in seconds instead of twenty minutes per platform.
+      # The drivers scope is a BUILD LIST (DESIGN.md, "Upstream build-system
+      # facts"): every upstream option not named in the packaging is passed
+      # OFF, so a driver upstream adds cannot be packaged by accident. That is
+      # what lets this step REPORT upstream option changes instead of failing
+      # on them -- under the old deny-list, failing was the only safe answer,
+      # and it held the release red from 2026-12-02 over v2.2.6's two new
+      # drivers. It still fails, in seconds and before anything builds, when
+      # the build could not be trusted to build what it says; the script's
+      # header lists those cases.
       #
       # Fetches only the tag's top-level CMakeLists.txt, so it costs nothing
       # and needs no tarball. Skipped when new_tag is empty, which is a quiet
       # poll with nothing to build and so nothing whose scope could have moved.
       - name: Guard the upstream option surface
         if: steps.resolve.outputs.new_tag != ''
+        env:
+          REPORT_FILE: ${{ runner.temp }}/upstream-options-report.md
         run: bash scripts/check-upstream-options.sh "${{ steps.resolve.outputs.new_tag }}"
+      # A report nobody sees is how a new driver stays unreviewed forever, so
+      # it becomes an issue -- one per upstream tag, found by exact title and
+      # updated rather than duplicated by later runs (the daily poll, or a
+      # repackage of the same tag). The warning annotation goes out first, so
+      # the run still says something if the issue call itself fails.
+      # continue-on-error: a failure to FILE the report must not hold the
+      # release, which the build list makes safe to ship without a review.
+      - name: Open or update the option-review issue
+        if: steps.resolve.outputs.new_tag != ''
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPORT_FILE: ${{ runner.temp }}/upstream-options-report.md
+          TAG: ${{ steps.resolve.outputs.new_tag }}
+        run: |
+          if [ ! -s "$REPORT_FILE" ]; then
+            echo "upstream option surface matches the last review; no issue"
+            exit 0
+          fi
+          title="indi-3rdparty ${TAG}: upstream build options to review"
+          echo "::warning title=Upstream build options to review::$(grep -c '^- ' "$REPORT_FILE") change(s) in ${TAG}, none built. See the issue '${title}'."
+          num=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --limit 200 --json number,title \
+                | jq -r --arg t "$title" '.[] | select(.title == $t) | .number' | head -n1)
+          if [ -n "$num" ]; then
+            gh issue edit "$num" --repo "$GITHUB_REPOSITORY" --body-file "$REPORT_FILE"
+            echo "updated issue #${num}"
+          else
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" --body-file "$REPORT_FILE"
+          fi
       # Which core release to build against. Read from versions.json rather
       # than "whatever is newest", so a core promotion landing mid-run cannot
       # change what this build links against halfway through.

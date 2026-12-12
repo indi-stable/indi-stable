@@ -2,9 +2,8 @@
 #
 # Debian build for indi-stable-3rdparty-drivers. Mirrors
 # core/rpm/indi-stable-3rdparty-drivers.spec -- same private prefix, same 9
-# vendor drivers plus the same 21 non-blob drivers, same WITH_<X>=OFF scope
-# list, same
-# CFLAGS fix and toupcam_test/omegonprocam_test patch. Read that spec's
+# vendor drivers plus the same 21 non-blob drivers, same driver build list
+# (DRIVERS_ON below), same CFLAGS fix and toupcam_test/omegonprocam_test patch. Read that spec's
 # header and %%build comments for the full rationale; this file carries only
 # the Debian-specific mechanics. core/deb-3rdparty-libs/rules is the sibling
 # this package Build-Depends and Depends on.
@@ -23,6 +22,60 @@ INDI_LIBDIR := $(INDI_PREFIX)/lib
 INDI_INCLUDEDIR := $(INDI_PREFIX)/include
 INDI_BINDIR := $(INDI_PREFIX)/bin
 INDI_DATADIR := $(INDI_PREFIX)/share/indi
+
+# dh's cmake build directory is obj-$(DEB_HOST_GNU_TYPE); the post-configure
+# scope assertion below reads CMakeCache.txt from it.
+include /usr/share/dpkg/architecture.mk
+
+# The driver scope is a BUILD LIST: every upstream option(WITH_...) NOT named
+# here is passed OFF, so a driver upstream adds is off until it is added. The
+# rationale, and the reasons particular drivers are absent, are in the spec's
+# %%build comment and DESIGN.md, "Upstream build-system facts". Must name the
+# same set as the spec's _drivers_on; scripts/check-upstream-options.sh fails
+# the release if it does not.
+# BEGIN drivers-on -- scripts/check-upstream-options.sh reads between markers
+DRIVERS_ON := \
+	WITH_ALTAIRCAM \
+	WITH_APOGEE \
+	WITH_ARMADILLO \
+	WITH_ASICAM \
+	WITH_ASTARBOX \
+	WITH_ATIK_EFW \
+	WITH_AVALON \
+	WITH_BEEFOCUS \
+	WITH_BRESSERCAM \
+	WITH_BRESSEREXOS2 \
+	WITH_CAUX \
+	WITH_CLOUDWATCHER \
+	WITH_EQMOD \
+	WITH_FISHCAMP \
+	WITH_FLI \
+	WITH_GPSNMEA \
+	WITH_INOVAPLX \
+	WITH_MALLINCAM \
+	WITH_MAXDOME \
+	WITH_MEADECAM \
+	WITH_MI \
+	WITH_NEXDOME \
+	WITH_NIGHTSCAPE \
+	WITH_NNCAM \
+	WITH_OCS \
+	WITH_OGMACAM \
+	WITH_OMEGONPROCAM \
+	WITH_OPENOGMA \
+	WITH_ORION_SSG3 \
+	WITH_PLAYERONE \
+	WITH_RTKLIB \
+	WITH_SBIG \
+	WITH_SHELYAK \
+	WITH_SKYWALKER \
+	WITH_STARBOOK_TEN \
+	WITH_STARSHOOTG \
+	WITH_SVBONYCAM \
+	WITH_TALON6 \
+	WITH_TOUPCAM \
+	WITH_TSCAM
+# END drivers-on
 
 %:
 	dh $@ --buildsystem=cmake
@@ -58,6 +111,28 @@ override_dh_auto_configure:
 	# for the SAME header -- see core/rpm's own %%build comment for the full
 	# finding. Exported globally rather than patching the one file, since
 	# the same upstream inconsistency is plausible elsewhere.
+	# Option NAMES only, then each passed ON or OFF by DRIVERS_ON; then the
+	# values read back out of CMakeCache.txt. See the spec's %%build for why
+	# names-only is enough and why the cache is checked rather than trusted.
+	# The name grep misses an option( split across lines; the guard compares
+	# it with its full parser on every new tag.
+	set -e; \
+	upstream=$$(grep -oE 'option[[:space:]]*\([[:space:]]*WITH_[A-Za-z0-9_-]+' CMakeLists.txt \
+	            | grep -oE 'WITH_[A-Za-z0-9_-]+' | LC_ALL=C sort -u); \
+	on=" $(strip $(DRIVERS_ON)) "; \
+	for o in $(DRIVERS_ON); do \
+		printf '%s\n' "$$upstream" | grep -qx -- "$$o" \
+			|| { echo "ERROR: $$o is on the build list but upstream's CMakeLists.txt does not declare it -- withdrawn or renamed upstream"; exit 1; }; \
+	done; \
+	scope=""; \
+	for o in $$upstream; do \
+		case "$$on" in \
+			*" $$o "*) scope="$$scope -D$$o:BOOL=ON" ;; \
+			*)         scope="$$scope -D$$o:BOOL=OFF" ;; \
+		esac; \
+	done; \
+	echo "driver scope: $(words $(DRIVERS_ON)) ON of $$(echo $$upstream | wc -w) upstream WITH_ options"; \
+	for f in $$scope; do echo "  $$f"; done; \
 	CFLAGS="$$CFLAGS -I$(INDI_INCLUDEDIR)" CXXFLAGS="$$CXXFLAGS -I$(INDI_INCLUDEDIR)" \
 	dh_auto_configure -- \
 		-DCMAKE_INSTALL_PREFIX=$(INDI_PREFIX) \
@@ -68,34 +143,14 @@ override_dh_auto_configure:
 		-DINDI_DATA_DIR=$(INDI_DATADIR) \
 		-DCMAKE_PREFIX_PATH=$(INDI_PREFIX) \
 		-DBUILD_LIBS=OFF \
-		-DWITH_ASTROASIS=OFF \
-		-DWITH_ATIK=OFF \
-		-DWITH_QHY=OFF \
-		-DWITH_SVBONY=OFF \
-		-DWITH_PENTAX=OFF \
-		-DWITH_QSI=OFF \
-		-DWITH_ASTROLINK4=OFF \
-		-DWITH_ASTROMECHFOC=OFF \
-		-DWITH_AVALONUD=OFF \
-		-DWITH_DREAMFOCUSER=OFF \
-		-DWITH_DSI=OFF \
-		-DWITH_DUINO=OFF \
-		-DWITH_FFMV=OFF \
-		-DWITH_GPHOTO=OFF \
-		-DWITH_GPIO=OFF \
-		-DWITH_GPSD=OFF \
-		-DWITH_LIMESDR=OFF \
-		-DWITH_MGEN=OFF \
-		-DWITH_RADIOSIM=OFF \
-		-DWITH_ROLLOFFINO=OFF \
-		-DWITH_SCOPELINK=OFF \
-		-DWITH_SPECTRACYBER=OFF \
-		-DWITH_STARBOOK=OFF \
-		-DWITH_SX=OFF \
-		"-DWITH_TICFOCUSER-NG=OFF" \
-		-DWITH_WEEWX_JSON=OFF \
-		-DWITH_WEBCAM=OFF \
-		-DWITH_NUT=OFF
+		$$scope; \
+	cache=obj-$(DEB_HOST_GNU_TYPE)/CMakeCache.txt; \
+	test -f "$$cache" || { echo "ERROR: $$cache not found after configure"; exit 1; }; \
+	for o in $$upstream; do \
+		case "$$on" in *" $$o "*) want=ON ;; *) want=OFF ;; esac; \
+		grep -qx -- "$$o:BOOL=$$want" "$$cache" \
+			|| { echo "ERROR: CMakeCache.txt does not record $$o=$$want:"; grep -- "^$$o:" "$$cache"; exit 1; }; \
+	done
 
 override_dh_auto_install:
 	dh_auto_install
@@ -138,18 +193,18 @@ override_dh_auto_install:
 	done
 	rm -rf debian/tmp$(INDI_PREFIX)/udev-rules
 	# A loop that finds nothing must not pass as though it worked (#1).
-	# Exactly one driver in scope ships a rule; maxdomeii deliberately ships
-	# none, so assert a COUNT, not "at least one".
-	# Four drivers in scope ship one rule each, by THREE different upstream
-	# mechanisms -- a CACHE variable (nightscape), a plain set() no -D can
-	# move (armadillo-platypus, orion-ssg3), and a literal path with no
-	# variable at all (openogma). That is why the loop above keys on
-	# destination. Asserting the COUNT makes a fifth fail here with an
-	# explanation rather than later as an uninstalled file.
+	# maxdomeii deliberately ships no rule, so assert a COUNT, not "at least
+	# one". Five drivers in scope ship one rule each, by THREE different
+	# upstream mechanisms -- a CACHE variable (nightscape), a plain set() no
+	# -D can move (armadillo-platypus, orion-ssg3, and atik-efw since
+	# v2.2.6), and a literal path with no variable at all (openogma). That
+	# is why the loop above keys on destination. Asserting the COUNT makes a
+	# sixth fail here with an explanation rather than later as an
+	# uninstalled file -- which is how atik-efw's arrival was caught.
 	set -e; n=$$(ls -1 debian/tmp/usr/lib/udev/rules.d/*.rules 2>/dev/null | wc -l); \
-	test "$$n" -eq 4 \
-		|| { echo "ERROR: expected exactly 4 udev rules, found $$n:"; ls -1 debian/tmp/usr/lib/udev/rules.d/ 2>/dev/null; exit 1; }
-	set -e; for r in armadilloplatypus nightscape openogma orionssg3; do \
+	test "$$n" -eq 5 \
+		|| { echo "ERROR: expected exactly 5 udev rules, found $$n:"; ls -1 debian/tmp/usr/lib/udev/rules.d/ 2>/dev/null; exit 1; }
+	set -e; for r in armadilloplatypus atik-efw1 nightscape openogma orionssg3; do \
 		test -e debian/tmp/usr/lib/udev/rules.d/99-indi-stable-3rdparty-$$r.rules \
 			|| { echo "ERROR: the $$r rule is not at its re-homed name"; ls -1 debian/tmp/usr/lib/udev/rules.d/; exit 1; }; \
 	done

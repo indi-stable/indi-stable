@@ -11,7 +11,33 @@ project's release gate. Do not couple them.
 
 ## Before doing anything
 
-**Read `STATUS.md` first, every session.** It is the only file that says what is
+**First, check which machine this session is on.** Builds, installs and smoke
+tests run from the **control VM**, which is **`ubuntuastro`** (Ubuntu 26.04).
+It is also a project VM: the Ubuntu 26.04 builds run on it locally, under
+`~/build`, and it reaches the others (`fedoraastro`, ...) over SSH. Will's laptop hosts
+those VMs under libvirt but cannot reach them: no name resolution, no SSH
+config. Sessions have started on the laptop by mistake more than once
+(2026-10-07, 2026-12-12). Run this, read-only:
+
+```bash
+getent hosts fedoraastro >/dev/null \
+  || grep -qiE '^[[:space:]]*Host[[:space:]].*\bfedoraastro\b' ~/.ssh/config 2>/dev/null \
+  && echo "control VM: the project VMs are reachable by name" \
+  || echo "NOT the control VM: fedoraastro does not resolve here"
+```
+
+If it says **NOT the control VM**, tell Will at once, before anything else,
+that he is on the laptop and should switch to the control VM. Then do
+nothing further unless he says to carry on here. Doc, script and packaging
+edits can be done on the laptop, and commits pushed from it, but no build or
+verification step can. Do not try to set up SSH from the laptop.
+
+This checks that `fedoraastro` resolves, not that it is up. On the control VM
+with the VMs powered off it still passes, and the first SSH will fail
+instead. If it ever says "NOT the control VM" on the control VM itself, the
+check is wrong: fix it here, don't work around it.
+
+**Then read `STATUS.md`, every session.** It is the only file that says what is
 left to do. Everything else is stable reference.
 
 | Question | File |
@@ -125,10 +151,11 @@ core/deb/          indi-stable-core's packaging source; copy to debian/ in an
 core/deb-3rdparty-libs/  same role, for indi-stable-3rdparty-libs
 core/deb-3rdparty-drivers/  same role, for indi-stable-3rdparty-drivers
 core/3rdparty-upstream-options.txt  upstream's declared build options and
-                   their defaults, as last ruled on; data for
-                   scripts/check-upstream-options.sh, which fails a release
-                   when that surface moves. Records UPSTREAM only -- our own
-                   deny-list stays in the two packagings, never copied here
+                   their defaults, as last reviewed; data for
+                   scripts/check-upstream-options.sh, which reports (as an
+                   issue) when that surface moves. Records UPSTREAM only --
+                   the list of drivers we build stays in the two packagings,
+                   never copied here
 scripts/           test harnesses (see FEDORA.md and DEBIAN.md -- the RPM and DEB
                    sets are separate, and the `-deb` suffix marks the Debian
                    ones), plus check-docs.sh for doc staleness, the
