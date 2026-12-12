@@ -13,16 +13,19 @@ Two rules keep it living rather than growing:
 
 ---
 
-## Open — rule on two new upstream drivers, issue #35
+## Deferred — new upstream drivers, by decision, not oversight
 
-- **State:** the drivers scope is a build list, and 3rdparty v2.2.6.1 shipped
-  under it on 2026-12-12 (row below). Upstream's `WITH_TYR` (default On) and
-  `WITH_WEATHER_MQTT` (On when libmosquitto is found) are not built. Every
-  scheduled run will re-report them in issue #35 until they are reviewed.
-- **Next:** rule on each one from #35. Either add it, which means its
-  option goes on the drivers-on list in BOTH packagings plus its package on
-  both sides, built and verified on both distros. Or decline it. Then run
-  `bash scripts/check-upstream-options.sh <tag> --regenerate` and commit.
+- **Decision (Will, 2026-12-12):** `WITH_TYR` and `WITH_WEATHER_MQTT` (issue
+  #35, from v2.2.6) stay out for now. The new pipeline is to run on GitHub
+  unattended until upstream adds another driver, to see what that produces.
+  Whether to add any of them is decided later, all together.
+- **So do NOT `--regenerate`** `core/3rdparty-upstream-options.txt`. Leaving
+  the surface unreviewed is what keeps the two listed: the next upstream tag
+  opens a new issue, titled for that tag, carrying them plus anything new.
+  Runs with no new tag skip the guard and the issue step entirely, so this
+  is quiet in between. #35 is not updated again (its title names v2.2.6.1).
+- **Next:** none until upstream tags again. Then read that run's issue:
+  it is the first real test of the report on a driver nobody has seen yet.
 
 Two standing notes that are not work items:
 
