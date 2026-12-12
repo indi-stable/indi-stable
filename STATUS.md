@@ -32,9 +32,6 @@ Two rules keep it living rather than growing:
   v2.2.6. Never run: a real build of either packaging under the new scope,
   and `gh issue create` / `issues: write` in CI.
 - **Next:**
-  0. On the control VM, run CLAUDE.md's machine check first. It has only
-     been run on the laptop, where it correctly says "NOT the control VM".
-     It must say "control VM" there; if not, fix the check.
   1. Build v2.2.6 `-libs` then `-drivers` on **`fedoraastro`** and
      **`ubuntuastro`** (Ubuntu 26.04). Both VMs hold the v2.2.5 hand build to
      compare against (machine table below). Build against core **v2.2.6.1**,
