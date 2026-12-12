@@ -193,18 +193,18 @@ override_dh_auto_install:
 	done
 	rm -rf debian/tmp$(INDI_PREFIX)/udev-rules
 	# A loop that finds nothing must not pass as though it worked (#1).
-	# Exactly one driver in scope ships a rule; maxdomeii deliberately ships
-	# none, so assert a COUNT, not "at least one".
-	# Four drivers in scope ship one rule each, by THREE different upstream
-	# mechanisms -- a CACHE variable (nightscape), a plain set() no -D can
-	# move (armadillo-platypus, orion-ssg3), and a literal path with no
-	# variable at all (openogma). That is why the loop above keys on
-	# destination. Asserting the COUNT makes a fifth fail here with an
-	# explanation rather than later as an uninstalled file.
+	# maxdomeii deliberately ships no rule, so assert a COUNT, not "at least
+	# one". Five drivers in scope ship one rule each, by THREE different
+	# upstream mechanisms -- a CACHE variable (nightscape), a plain set() no
+	# -D can move (armadillo-platypus, orion-ssg3, and atik-efw since
+	# v2.2.6), and a literal path with no variable at all (openogma). That
+	# is why the loop above keys on destination. Asserting the COUNT makes a
+	# sixth fail here with an explanation rather than later as an
+	# uninstalled file -- which is how atik-efw's arrival was caught.
 	set -e; n=$$(ls -1 debian/tmp/usr/lib/udev/rules.d/*.rules 2>/dev/null | wc -l); \
-	test "$$n" -eq 4 \
-		|| { echo "ERROR: expected exactly 4 udev rules, found $$n:"; ls -1 debian/tmp/usr/lib/udev/rules.d/ 2>/dev/null; exit 1; }
-	set -e; for r in armadilloplatypus nightscape openogma orionssg3; do \
+	test "$$n" -eq 5 \
+		|| { echo "ERROR: expected exactly 5 udev rules, found $$n:"; ls -1 debian/tmp/usr/lib/udev/rules.d/ 2>/dev/null; exit 1; }
+	set -e; for r in armadilloplatypus atik-efw1 nightscape openogma orionssg3; do \
 		test -e debian/tmp/usr/lib/udev/rules.d/99-indi-stable-3rdparty-$$r.rules \
 			|| { echo "ERROR: the $$r rule is not at its re-homed name"; ls -1 debian/tmp/usr/lib/udev/rules.d/; exit 1; }; \
 	done

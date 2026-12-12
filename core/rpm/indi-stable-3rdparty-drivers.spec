@@ -956,27 +956,23 @@ for rule in %{buildroot}%{indi_prefix}/udev-rules/*.rules \
 done
 rm -rf %{buildroot}%{indi_prefix}/udev-rules
 
-# A loop that finds nothing must not pass as though it worked (#1). Exactly
-# one driver in this spec's current scope ships a rule -- armadillo-platypus.
-# maxdomeii deliberately ships none, so this asserts a COUNT, not merely "at
-# least one": a second rule appearing means a driver started shipping one and
-# needs a %%files line, which would otherwise surface much later as an
-# unpackaged-file failure with nothing pointing at the cause.
-# Four drivers in scope ship one rule each. Asserting the COUNT rather than
-# "at least one" is what makes a fifth appearing -- an upstream driver newly
-# shipping a rule -- fail here with an explanation, instead of much later as
-# an unpackaged file.
+# A loop that finds nothing must not pass as though it worked (#1).
+# maxdomeii deliberately ships no rule. Five drivers in scope ship one rule
+# each. Asserting the COUNT rather than "at least one" is what makes a sixth
+# appearing -- an upstream driver newly shipping a rule -- fail here with an
+# explanation, instead of much later as an unpackaged file. That is how
+# atik-efw's was caught: upstream v2.2.6 added it to a driver already in scope.
 #
-# These four reach /usr/lib/udev/rules.d by THREE different upstream
+# These five reach /usr/lib/udev/rules.d by THREE different upstream
 # mechanisms, which is why the loop above keys on destination rather than on
 # any one variable: nightscape uses UDEVRULES_INSTALL_DIR (a CACHE variable,
-# so the -D redirect works); armadillo-platypus and orion-ssg3 use
+# so the -D redirect works); armadillo-platypus, orion-ssg3 and atik-efw use
 # RULES_INSTALL_DIR (a plain set(), so no -D can move it); and openogma
 # hardcodes the literal path in its install() call with no variable at all.
 _rules=$(ls -1 %{buildroot}%{_udevrulesdir}/*.rules 2>/dev/null | wc -l)
-test "$_rules" -eq 4 \
-    || { echo "ERROR: expected exactly 4 udev rules from this package, found $_rules:"; ls -1 %{buildroot}%{_udevrulesdir}/ 2>/dev/null; exit 1; }
-for _r in armadilloplatypus nightscape openogma orionssg3; do
+test "$_rules" -eq 5 \
+    || { echo "ERROR: expected exactly 5 udev rules from this package, found $_rules:"; ls -1 %{buildroot}%{_udevrulesdir}/ 2>/dev/null; exit 1; }
+for _r in armadilloplatypus atik-efw1 nightscape openogma orionssg3; do
     test -e %{buildroot}%{_udevrulesdir}/99-indi-stable-3rdparty-${_r}.rules \
         || { echo "ERROR: the ${_r} rule is not at its re-homed name. Found:"; ls -1 %{buildroot}%{_udevrulesdir}/; exit 1; }
 done
@@ -1330,6 +1326,7 @@ done
 %dir %{indi_datadir}
 %{indi_bindir}/indi_atik_efw
 %{indi_datadir}/indi_atik_efw.xml
+%{_udevrulesdir}/*-indi-stable-3rdparty-*atik-efw1*.rules
 
 # All five ship indi-starbook-ten/COPYING, the full GPL-2 -- see the
 # %%package block for why that file and not indi-ocs/LICENSE.txt.
