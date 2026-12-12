@@ -72,7 +72,7 @@ jobs:
       new_tag: ${{ steps.resolve.outputs.new_tag }}
       release: ${{ steps.resolve.outputs.release }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           ref: main
       - name: Check indilib/indi for a newer stable tag
@@ -111,7 +111,7 @@ jobs:
     runs-on: ubuntu-latest
     container: fedora:44
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           ref: main
       # Just the tools, not the spec's own BuildRequires -- those come from
@@ -145,7 +145,7 @@ jobs:
             ! -name '*debuginfo*' ! -name '*debugsource*' \
             -exec cp {} out/ \;
           ls -la out/
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: core-rpm
           path: out/
@@ -215,7 +215,7 @@ jobs:
       # what the Ubuntu 26.04 entry wants.
       DEB_BUILD_PROFILES: ${{ matrix.profiles }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           ref: main
       # These images are minimal, so this installs what a hosted runner would
@@ -293,7 +293,7 @@ jobs:
                  exit 1 ;;
             esac
           done
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: core-deb-${{ matrix.id }}
           path: out/
@@ -304,10 +304,10 @@ jobs:
     runs-on: ubuntu-latest
     container: fedora:44
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           ref: main
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v7
         with:
           name: core-rpm
           path: rpms
@@ -336,7 +336,7 @@ jobs:
             image: ubuntu:26.04
     container: ${{ matrix.image }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           ref: main
       # The script runs apt-get itself and these images ship no sudo; a
@@ -346,7 +346,7 @@ jobs:
         run: |
           apt-get update
           apt-get install -y --no-install-recommends ca-certificates git
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v7
         with:
           name: core-deb-${{ matrix.id }}
           path: debs
@@ -390,11 +390,11 @@ jobs:
       # actually succeeded (LESSONS_LEARNED.md) -- every earlier promote
       # attempt failed before ever reaching this step, so the bug had never
       # been exercised.
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           ref: main
           fetch-depth: 0
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v7
         with:
           name: core-rpm
           path: artifacts/rpm
@@ -403,15 +403,15 @@ jobs:
       # collision here would mean the suffix did not take -- and the
       # collision check below turns that into a failed release rather than a
       # release quietly missing two platforms.
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v7
         with:
           name: core-deb-debian12
           path: artifacts/deb
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v7
         with:
           name: core-deb-ubuntu2404
           path: artifacts/deb
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v7
         with:
           name: core-deb-ubuntu2604
           path: artifacts/deb

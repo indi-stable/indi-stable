@@ -73,7 +73,7 @@ jobs:
       release: ${{ steps.resolve.outputs.release }}
       core_tag: ${{ steps.core.outputs.core_tag }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           ref: main
       - name: Check indilib/indi-3rdparty for a newer stable tag
@@ -185,7 +185,7 @@ jobs:
     runs-on: ubuntu-latest
     container: fedora:44
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           ref: main
       - name: Install RPM build tools
@@ -221,7 +221,7 @@ jobs:
           find "$HOME/rpmbuild/RPMS" -name '*.rpm' \
             ! -name '*debuginfo*' ! -name '*debugsource*' -exec cp {} out/ \;
           ls -la out/
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: 3rdparty-libs-rpm
           path: out/
@@ -232,7 +232,7 @@ jobs:
     runs-on: ubuntu-latest
     container: fedora:44
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           ref: main
       - name: Install RPM build tools
@@ -244,7 +244,7 @@ jobs:
           mkdir -p core-rpms
           gh release download "${{ needs.check.outputs.core_tag }}" \
             --repo "${{ github.repository }}" --pattern '*.rpm' --dir core-rpms
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v7
         with:
           name: 3rdparty-libs-rpm
           path: libs-rpms
@@ -278,7 +278,7 @@ jobs:
           find "$HOME/rpmbuild/RPMS" -name '*.rpm' \
             ! -name '*debuginfo*' ! -name '*debugsource*' -exec cp {} out/ \;
           ls -la out/
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: 3rdparty-drivers-rpm
           path: out/
@@ -314,7 +314,7 @@ jobs:
             asset_glob: '*ubuntu26.04_*.deb'
     container: ${{ matrix.image }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           ref: main
       - name: Install build tooling
@@ -399,7 +399,7 @@ jobs:
               *) echo "ERROR: $f does not carry the expected suffix '${{ matrix.vsuffix }}'"; exit 1 ;;
             esac
           done
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: 3rdparty-libs-deb-${{ matrix.id }}
           path: out/
@@ -430,7 +430,7 @@ jobs:
             asset_glob: '*ubuntu26.04_*.deb'
     container: ${{ matrix.image }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           ref: main
       - name: Install build tooling
@@ -450,7 +450,7 @@ jobs:
             echo "ERROR: core release has no ${{ matrix.vsuffix }} packages -- see build-libs-debian"
             exit 1; }
           apt-get install -y ./core-debs/*.deb
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v7
         with:
           name: 3rdparty-libs-deb-${{ matrix.id }}
           path: libs-debs
@@ -518,7 +518,7 @@ jobs:
               *) echo "ERROR: $f does not carry the expected suffix '${{ matrix.vsuffix }}'"; exit 1 ;;
             esac
           done
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: 3rdparty-drivers-deb-${{ matrix.id }}
           path: out/
@@ -529,7 +529,7 @@ jobs:
     runs-on: ubuntu-latest
     container: fedora:44
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           ref: main
       - name: Install gh
@@ -541,11 +541,11 @@ jobs:
           mkdir -p core-rpms
           gh release download "${{ needs.check.outputs.core_tag }}" \
             --repo "${{ github.repository }}" --pattern '*.rpm' --dir core-rpms
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v7
         with:
           name: 3rdparty-libs-rpm
           path: libs-rpms
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v7
         with:
           name: 3rdparty-drivers-rpm
           path: drivers-rpms
@@ -578,7 +578,7 @@ jobs:
             asset_glob: '*ubuntu26.04_*.deb'
     container: ${{ matrix.image }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           ref: main
       - name: Install test tooling
@@ -596,11 +596,11 @@ jobs:
           test -n "$(ls core-debs/*.deb 2>/dev/null)" || {
             echo "ERROR: core release has no ${{ matrix.vsuffix }} packages -- see build-libs-debian"
             exit 1; }
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v7
         with:
           name: 3rdparty-libs-deb-${{ matrix.id }}
           path: libs-debs
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v7
         with:
           name: 3rdparty-drivers-deb-${{ matrix.id }}
           path: drivers-debs
@@ -651,15 +651,15 @@ jobs:
       # actually succeeded (LESSONS_LEARNED.md) -- every earlier promote
       # attempt failed before ever reaching this step, so the bug had never
       # been exercised.
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           ref: main
           fetch-depth: 0
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v7
         with:
           name: 3rdparty-libs-rpm
           path: artifacts/libs-rpm
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v7
         with:
           name: 3rdparty-drivers-rpm
           path: artifacts/drivers-rpm
@@ -669,27 +669,27 @@ jobs:
       # would mean a suffix failed to apply, which the asset count below
       # turns into a failed release rather than a release quietly missing a
       # platform.
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v7
         with:
           name: 3rdparty-libs-deb-debian12
           path: artifacts/libs-deb
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v7
         with:
           name: 3rdparty-libs-deb-ubuntu2404
           path: artifacts/libs-deb
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v7
         with:
           name: 3rdparty-libs-deb-ubuntu2604
           path: artifacts/libs-deb
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v7
         with:
           name: 3rdparty-drivers-deb-debian12
           path: artifacts/drivers-deb
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v7
         with:
           name: 3rdparty-drivers-deb-ubuntu2404
           path: artifacts/drivers-deb
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v7
         with:
           name: 3rdparty-drivers-deb-ubuntu2604
           path: artifacts/drivers-deb

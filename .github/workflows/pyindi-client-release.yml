@@ -66,7 +66,7 @@ jobs:
       sdist_sha256: ${{ steps.resolve.outputs.sdist_sha256 }}
       core_tag: ${{ steps.core.outputs.core_tag }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           ref: main
       - name: Check PyPI for a newer pyindi-client release
@@ -138,7 +138,7 @@ jobs:
     runs-on: ubuntu-latest
     container: fedora:44
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           ref: main
       # gcc-c++ comes from the spec's own BuildRequires via dnf builddep, not
@@ -176,7 +176,7 @@ jobs:
           find "$HOME/rpmbuild/RPMS" -name '*.rpm' \
             ! -name '*debuginfo*' ! -name '*debugsource*' -exec cp {} out/ \;
           ls -la out/
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: pyindi-client-rpm
           path: out/
@@ -212,7 +212,7 @@ jobs:
             asset_glob: '*ubuntu26.04_*.deb'
     container: ${{ matrix.image }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           ref: main
       - name: Install build tooling
@@ -281,7 +281,7 @@ jobs:
               *) echo "ERROR: $f does not carry the expected suffix '${{ matrix.vsuffix }}'"; exit 1 ;;
             esac
           done
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: pyindi-client-deb-${{ matrix.id }}
           path: out/
@@ -292,7 +292,7 @@ jobs:
     runs-on: ubuntu-latest
     container: fedora:44
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           ref: main
       - name: Install gh
@@ -304,7 +304,7 @@ jobs:
           mkdir -p core-rpms
           gh release download "${{ needs.check.outputs.core_tag }}" \
             --repo "${{ github.repository }}" --pattern '*.rpm' --dir core-rpms
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v7
         with:
           name: pyindi-client-rpm
           path: py-rpms
@@ -337,7 +337,7 @@ jobs:
             asset_glob: '*ubuntu26.04_*.deb'
     container: ${{ matrix.image }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           ref: main
       - name: Install test tooling
@@ -355,7 +355,7 @@ jobs:
           test -n "$(ls core-debs/*.deb 2>/dev/null)" || {
             echo "ERROR: core release has no ${{ matrix.vsuffix }} packages -- see build-debian"
             exit 1; }
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v7
         with:
           name: pyindi-client-deb-${{ matrix.id }}
           path: py-debs
@@ -399,11 +399,11 @@ jobs:
       # actually succeeded (LESSONS_LEARNED.md) -- every earlier promote
       # attempt failed before ever reaching this step, so the bug had never
       # been exercised.
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           ref: main
           fetch-depth: 0
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v7
         with:
           name: pyindi-client-rpm
           path: artifacts/rpm
@@ -411,15 +411,15 @@ jobs:
       # makes every filename distinct; the count check below turns a suffix
       # that failed to apply into a failed release rather than a release
       # quietly carrying one platform's module three times.
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v7
         with:
           name: pyindi-client-deb-debian12
           path: artifacts/deb
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v7
         with:
           name: pyindi-client-deb-ubuntu2404
           path: artifacts/deb
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v7
         with:
           name: pyindi-client-deb-ubuntu2604
           path: artifacts/deb

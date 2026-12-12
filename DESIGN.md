@@ -2150,7 +2150,7 @@ patch: packages built for public consumption must never be built from
 ever changes via a reviewed PR, should ever be the source a release is
 built from. Concretely:
 
-- Every job's `actions/checkout@v4` is pinned to `ref: main` — not left to
+- Every job's `actions/checkout` is pinned to `ref: main` — not left to
   default-branch inference, and not `development`.
 - `promote` cannot push to `main` directly (branch protection forbids it),
   so it opens a PR carrying the version-bump commit and merges it itself.
