@@ -31,13 +31,24 @@ Two rules keep it living rather than growing:
   `cmake` against v2.2.6's `option()` lines, and the guard against v2.2.5 and
   v2.2.6. Never run: a real build of either packaging under the new scope,
   and `gh issue create` / `issues: write` in CI.
-- **Next:** (1) from the control VM, build v2.2.6 `-libs` then `-drivers` on
-  `fedoraastro` and a Debian box and run the smoke tests. Read the `driver
-  scope:` line in each build log (expect 40 ON of 77), and compare the
-  installed binary set with v2.2.5's — it should be identical. (2) Will
-  merges to `main`. The next scheduled run should then build v2.2.6 and open
-  the review issue — confirm the issue appears. (3) Rule on Tyr and Weather
-  MQTT from that issue, then `--regenerate`.
+- **Next:**
+  0. On the control VM, run CLAUDE.md's machine check first. It has only
+     been run on the laptop, where it correctly says "NOT the control VM".
+     It must say "control VM" there; if not, fix the check.
+  1. Build v2.2.6 `-libs` then `-drivers` on **`fedoraastro`** and
+     **`ubuntuastro`** (Ubuntu 26.04). Both VMs hold the v2.2.5 hand build to
+     compare against (machine table below). Build against core **v2.2.6.1**,
+     the core release CI resolves from `versions.json`. Its `fc44` and
+     `ubuntu26.04` packages are assets of GitHub Release
+     `indi-stable-core-v2.2.6.1`. Run the smoke tests. Read the `driver scope:`
+     line in each `-drivers` build log (expect `40 ON of 77`). Compare the
+     installed driver binaries and package list with v2.2.5's: they should be
+     identical.
+  2. Will merges to `main`. The next scheduled run should build v2.2.6 on all
+     four platforms and open the review issue. Confirm the issue appears and
+     that the issue step did not fail (it is `continue-on-error`, so a
+     failure there leaves the run green).
+  3. Rule on Tyr and Weather MQTT from that issue, then `--regenerate`.
 
 Two standing notes that are not work items:
 
