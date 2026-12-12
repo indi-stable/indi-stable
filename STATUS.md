@@ -13,33 +13,19 @@ Two rules keep it living rather than growing:
 
 ---
 
-## In progress — 3rdparty drivers scope: deny-list to build list
+## Deferred — new upstream drivers, by decision, not oversight
 
-- **State:** `indi-stable-3rdparty release` has failed daily since
-  2026-12-02, in `check`, at the option guard. Upstream v2.2.6 (tagged
-  2026-12-01) adds `WITH_TYR` (default On) and `WITH_WEATHER_MQTT` (On when
-  libmosquitto is found); nothing has been ruled on, and CI has built nothing. 3rdparty
-  sits at v2.2.5 while core is at v2.2.6.1.
-- **Decision (2026-12-12):** rather than deny the two by hand, invert the
-  scope to a build list so new upstream drivers are off by default and the
-  guard reports them as a GitHub issue instead of failing. Design in
-  `DESIGN.md`, "Upstream build-system facts".
-- **On `development`, hand-built and smoke-tested on both boxes
-  (2026-12-12, at v2.2.6 against core v2.2.6.1):** the build list in the
-  spec and the Debian `rules` (with the post-configure cache assertion), the
-  guard rewritten to report, and `3rdparty-release` filing the report as an
-  issue. The build also needed one packaging fix: upstream v2.2.6 gave
-  `atik-efw` a udev rule. Never run: `gh issue create` / `issues: write` in
-  CI.
-- **CI will keep failing until `main` carries both.** The build list alone
-  is not enough: without the udev fix every `build-drivers-*` job stops at
-  "expected exactly 4 udev rules, found 5".
-- **Next:**
-  1. Will merges to `main`. The next scheduled run should build v2.2.6 on all
-     four platforms and open the review issue. Confirm the issue appears and
-     that the issue step did not fail (it is `continue-on-error`, so a
-     failure there leaves the run green).
-  2. Rule on Tyr and Weather MQTT from that issue, then `--regenerate`.
+- **Decision (Will, 2026-12-12):** `WITH_TYR` and `WITH_WEATHER_MQTT` (issue
+  #35, from v2.2.6) stay out for now. The new pipeline is to run on GitHub
+  unattended until upstream adds another driver, to see what that produces.
+  Whether to add any of them is decided later, all together.
+- **So do NOT `--regenerate`** `core/3rdparty-upstream-options.txt`. Leaving
+  the surface unreviewed is what keeps the two listed: the next upstream tag
+  opens a new issue, titled for that tag, carrying them plus anything new.
+  Runs with no new tag skip the guard and the issue step entirely, so this
+  is quiet in between. #35 is not updated again (its title names v2.2.6.1).
+- **Next:** none until upstream tags again. Then read that run's issue:
+  it is the first real test of the report on a driver nobody has seen yet.
 
 Two standing notes that are not work items:
 
@@ -57,7 +43,7 @@ Two standing notes that are not work items:
 |---|---|
 | **Fedora `core/`** | **Testing complete.** Built, installed, coexisting (runtime, metadata, `-devel`, and Ekos in *both* the opt-in and bystander cases), upgraded and removed — all verified, and the whole suite re-run green on 2026-08-26. The one item left is release tooling, not a test. |
 | **Debian `core/`** | **Testing complete.** Built, installed, coexisting (runtime, metadata, `-dev`), upgraded and removed — verified in **configuration B**, against a distribution INDI carrying the same SONAME and the same upstream release, and now scripted as four harnesses in `scripts/`. Nothing outstanding is a test. |
-| **`3rdparty/`** | RPM and Debian sides both complete for both source packages, all three verified together (`indi-stable-core`, `-3rdparty-libs`, `-3rdparty-drivers`), on both distros. **9 vendors plus 21 non-blob drivers as of 2026-09-09 — 30 `-drivers` packages, 86 driver binaries**, added across seven slices and each one built, installed, coexistence- and smoke-verified on both distros. **Current release: v2.2.5 at `Release: 1` / `-1`**, published 2026-10-08 as GitHub Release `indi-stable-3rdparty-v2.2.5` — 192 assets, 48 per platform (18 `-libs` + 30 `-drivers`) across `fc44`, `deb12`, `ubuntu24.04` and `ubuntu26.04`, with `main` and `development` both carrying the bump at the same commit. The published `ubuntu26.04` and `fc44` packages were compared file-for-file against the hand builds on the two VMs. Only `dsi` and `rolloffino` remain unbuilt, both on licence grounds rather than packaging ones. **A serious defect was found and fixed 2026-09-04 that all of the earlier verification had missed: 45 of 56 driver binaries could not load on a runtime-only install**, because 17 vendor blobs carry an unversioned SONAME and their bare `.so` symlink was shipped in `-devel`/`-dev` rather than the runtime package (`LESSONS_LEARNED.md` #22). Fixed and re-verified on both distros — see the dated section below. See "3rdparty — remaining" for what is still genuinely open (QSI stays excluded for a confirmed reason; `flipro`/`flialgo` licence coverage; non-blob drivers). |
+| **`3rdparty/`** | RPM and Debian sides both complete for both source packages, all three verified together (`indi-stable-core`, `-3rdparty-libs`, `-3rdparty-drivers`), on both distros. **9 vendors plus 21 non-blob drivers as of 2026-09-09 — 30 `-drivers` packages, 86 driver binaries**, added across seven slices and each one built, installed, coexistence- and smoke-verified on both distros. **Current release: v2.2.6.1 at `Release: 1` / `-1`**, published 2026-12-12 by a manual dispatch (run `49014361230`) as GitHub Release `indi-stable-3rdparty-v2.2.6.1` — 192 assets, 48 per platform (18 `-libs` + 30 `-drivers`) across `fc44`, `deb12`, `ubuntu24.04` and `ubuntu26.04`, with `main` and `development` both carrying the bump at the same commit. The published `ubuntu26.04` and `fc44` packages were compared file-for-file against the v2.2.6 hand builds on the two VMs; the only difference is upstream's PlayerOne SDK bump (`libPlayerOneCamera.so.3.10.1` → `3.11.0`). No v2.2.6.1 hand build exists: upstream tagged it 2026-12-09 and it was missed before building, so CI's four-platform gate is its only build. Only `dsi` and `rolloffino` remain unbuilt, both on licence grounds rather than packaging ones. **A serious defect was found and fixed 2026-09-04 that all of the earlier verification had missed: 45 of 56 driver binaries could not load on a runtime-only install**, because 17 vendor blobs carry an unversioned SONAME and their bare `.so` symlink was shipped in `-devel`/`-dev` rather than the runtime package (`LESSONS_LEARNED.md` #22). Fixed and re-verified on both distros — see the dated section below. See "3rdparty — remaining" for what is still genuinely open (QSI stays excluded for a confirmed reason; `flipro`/`flialgo` licence coverage; non-blob drivers). |
 | **`pyindi-client/`** | Both sides built, installed, imported for real, and coexistence/upgrade-tested via scripted harnesses: Debian 2026-08-26/27 (`pyindi-client/deb/`), RPM 2026-08-27 (`pyindi-client/rpm/`). Release automation added 2026-09-04, including a smoke check that every symbol the SWIG wrapper references is actually exported — the `DESIGN.md` 2026-09-03 incident's failure mode, which `import PyIndi` and `BaseClient()` both survive. Nothing outstanding on the packaging itself. |
 | **CI (all three)** | **Verified end to end ON THIS REPO, 2026-09-04**, not just inherited from the seed's own history. Core, 3rdparty and pyindi-client each ran a real (not dry-run) check → build → smoke-test → promote cycle here for the first time, each publishing a real GitHub Release and pushing a real promotion commit: `indi-stable-core-v2.2.4.2` (6 assets), `indi-stable-3rdparty-v2.2.4.1` (54 assets, at a clean `Release: 1` — see below for why that needed a real fix first), `indi-stable-pyindi-client-2.2.0` (2 assets, symbol-check counts 1172/1199 confirmed substantive, not vacuous). All three promote jobs now create the GitHub Release **before** committing the version bump (`53cef94`) — closing a real, if narrow, window where a downstream workflow reading `versions.json` could see a release referenced before it existed; confirmed on this run by the release's `publishedAt` and the promote commit's own timestamp landing in the same second, not by trusting the reorder alone. |
 | **3rdparty's first real run here failed, and the cause was worth finding.** The fresh-history seed carried over the archived repo's already-bumped state (`Release: 2%{?dist}`, changelogs and all 18 control pins at `-2` — leftover from a repackage test run there). This repo's own release history starts fresh, so the first real promotion attempt collided: Debian's `dch` correctly refused to write a lower version than what its changelog already claimed, but the RPM side's plain `sed` had no equivalent check and **silently regressed `Release: 2` back down to `1`**, reporting success. Fixed in two parts, `01b52b9`: the seed's phantom `-2` content reset to a clean `-1` (nothing describing that content ever actually shipped from this repo), and all three bump scripts hardened to refuse moving RPM `Release:` backward for an unchanged upstream version, matching what `dch` already enforced on the Debian side. Re-run afterward: all 8 jobs passed. |
