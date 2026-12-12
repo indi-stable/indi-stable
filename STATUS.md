@@ -31,11 +31,14 @@ Two standing notes that are not work items:
 
 - **Not ours:** the 2026-10-05 `pyindi-client` failure was GitHub ("job was
   not acquired by Runner").
-- **Node 24 actions, 2026-12-12, not yet run.** All three pipelines moved
-  to `actions/checkout@v5`, `upload-artifact@v6` and `download-artifact@v7`,
-  the lowest Node 24 majors, to clear the Node 20 deprecation warnings.
-  Nothing has executed them yet: the first run of each pipeline from `main`
-  is their test, and `promote`'s push only runs on a real release.
+- **Node 24 actions, 2026-12-12: rehearsed, `promote` not yet run.** All
+  three pipelines use `actions/checkout@v5`, `upload-artifact@v6` and
+  `download-artifact@v7`, the lowest Node 24 majors. A `build_only`
+  rehearsal of each passed every job it runs (core `49018451537`,
+  pyindi-client `49018454220`, 3rdparty `49018456740`), with no Node.js
+  annotation on any of them. `promote`'s checkout and push run only on a
+  real release, so the next upstream tag is their first test. Read that
+  run's `promote` log rather than its checkmark.
 
 ## Where the project is
 
