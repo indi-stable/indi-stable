@@ -24,15 +24,20 @@ Two rules keep it living rather than growing:
   scope to a build list so new upstream drivers are off by default and the
   guard reports them as a GitHub issue instead of failing. Design in
   `DESIGN.md`, "Upstream build-system facts".
-- **Steps:** (1) build list in the spec and the Debian `rules`, with the
-  post-configure cache assertion; (2) guard rewritten to report, failing only
-  on list disagreement, a withdrawn listed option, or the name-`grep`
-  disagreeing with its parser, with controls for each; (3) `3rdparty-release`
-  opens or updates an issue from the report; (4) build v2.2.6 `-libs` and
-  `-drivers` by hand on `fedoraastro` and a Debian box from the control VM,
-  run the smoke tests, and diff the binary set against v2.2.5's — it should
-  be identical; (5) Will merges to `main`; (6) rule on Tyr and Weather MQTT
-  from the issue, then `--regenerate`.
+- **Committed on `development`, NOT yet built for real:** the build list in
+  the spec and the Debian `rules` (with the post-configure cache assertion),
+  the guard rewritten to report, and `3rdparty-release` filing the report as
+  an issue. Exercised only on the laptop: both configure paths with real
+  `cmake` against v2.2.6's `option()` lines, and the guard against v2.2.5 and
+  v2.2.6. Never run: a real build of either packaging under the new scope,
+  and `gh issue create` / `issues: write` in CI.
+- **Next:** (1) from the control VM, build v2.2.6 `-libs` then `-drivers` on
+  `fedoraastro` and a Debian box and run the smoke tests. Read the `driver
+  scope:` line in each build log (expect 40 ON of 77), and compare the
+  installed binary set with v2.2.5's — it should be identical. (2) Will
+  merges to `main`. The next scheduled run should then build v2.2.6 and open
+  the review issue — confirm the issue appears. (3) Rule on Tyr and Weather
+  MQTT from that issue, then `--regenerate`.
 
 Two standing notes that are not work items:
 

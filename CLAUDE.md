@@ -125,10 +125,11 @@ core/deb/          indi-stable-core's packaging source; copy to debian/ in an
 core/deb-3rdparty-libs/  same role, for indi-stable-3rdparty-libs
 core/deb-3rdparty-drivers/  same role, for indi-stable-3rdparty-drivers
 core/3rdparty-upstream-options.txt  upstream's declared build options and
-                   their defaults, as last ruled on; data for
-                   scripts/check-upstream-options.sh, which fails a release
-                   when that surface moves. Records UPSTREAM only -- our own
-                   deny-list stays in the two packagings, never copied here
+                   their defaults, as last reviewed; data for
+                   scripts/check-upstream-options.sh, which reports (as an
+                   issue) when that surface moves. Records UPSTREAM only --
+                   the list of drivers we build stays in the two packagings,
+                   never copied here
 scripts/           test harnesses (see FEDORA.md and DEBIAN.md -- the RPM and DEB
                    sets are separate, and the `-deb` suffix marks the Debian
                    ones), plus check-docs.sh for doc staleness, the
