@@ -31,11 +31,11 @@ Two standing notes that are not work items:
 
 - **Not ours:** the 2026-10-05 `pyindi-client` failure was GitHub ("job was
   not acquired by Runner").
-- **Dated runner warnings, on green runs.** `ubuntu-latest` migrates to
-  Ubuntu 26 on **2026-10-19**, and `actions/checkout@v4` is already forced
-  onto Node 24 since Node 20's deprecation. The 3rdparty pipeline already
-  builds and smoke-tests `ubuntu:26.04` as its own matrix entry, so the
-  migration changes the runner, not a tested target.
+- **Node 24 actions, 2026-12-12, not yet run.** All three pipelines moved
+  to `actions/checkout@v5`, `upload-artifact@v6` and `download-artifact@v7`,
+  the lowest Node 24 majors, to clear the Node 20 deprecation warnings.
+  Nothing has executed them yet: the first run of each pipeline from `main`
+  is their test, and `promote`'s push only runs on a real release.
 
 ## Where the project is
 
