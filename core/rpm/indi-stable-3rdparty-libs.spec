@@ -81,7 +81,7 @@
 %global __requires_exclude      ^lib(apogee|ASICamera2|CAARotator|EAFFocuser|EFWFilter|USB2ST4Conv|fli|fishcamp|inovasdk|gxccd|PlayerOneCamera|PlayerOnePW|sbig|altaircam|bressercam|mallincam|meadecam|nncam|ogmacam|omegonprocam|starshootg|svbonycam|toupcam|tscam)\\.so.*$
 
 Name:           indi-stable-3rdparty-libs
-Version:        2.2.5
+Version:        2.2.6.1
 Release:        1%{?dist}
 Summary:        Vendor camera/focuser SDKs bundled by indi-3rdparty (stable upstream release, private prefix)
 
@@ -684,6 +684,9 @@ done
 %{indi_includedir}/libsvbonycam/
 
 %changelog
+* Sat Dec 12 2026 Will Snyder <william@williamlsnyder.org> - 2.2.6.1-1
+- New upstream release v2.2.6.1, built and gated by 3rdparty-release.yml.
+
 * Thu Oct 08 2026 Will Snyder <william@williamlsnyder.org> - 2.2.5-1
 - New upstream release v2.2.5, built and gated by 3rdparty-release.yml.
 

@@ -77,7 +77,7 @@
 %global __requires_exclude      ^lib(indi.*|apogee|ASICamera2|CAARotator|EAFFocuser|EFWFilter|USB2ST4Conv|fli|fishcamp|inovasdk|gxccd|PlayerOneCamera|PlayerOnePW|sbig|altaircam|bressercam|mallincam|meadecam|nncam|ogmacam|omegonprocam|starshootg|svbonycam|toupcam|tscam)\\.so.*$
 
 Name:           indi-stable-3rdparty-drivers
-Version:        2.2.5
+Version:        2.2.6.1
 Release:        1%{?dist}
 Summary:        INDI drivers for 9 vendor camera/focuser SDKs plus non-blob mount, focuser and dome drivers (stable upstream release, private prefix)
 
@@ -1418,6 +1418,9 @@ done
 %{indi_datadir}/indi_svbonycam.xml
 
 %changelog
+* Sat Dec 12 2026 Will Snyder <william@williamlsnyder.org> - 2.2.6.1-1
+- New upstream release v2.2.6.1, built and gated by 3rdparty-release.yml.
+
 * Thu Oct 08 2026 Will Snyder <william@williamlsnyder.org> - 2.2.5-1
 - New upstream release v2.2.5, built and gated by 3rdparty-release.yml.
 
